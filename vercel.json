@@ -6,7 +6,7 @@
       { "src": "*.png", "use": "@vercel/static" }
     ],
     "routes": [
-      { "src": "/", "dest": "/educfix.html" }
+      { "src": "/", "dest": "/index.html" }
  ]
 }
   
