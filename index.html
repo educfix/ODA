@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ODA – Order · Deliver · Always</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Helvetica Now:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- TOASTS -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Bienvenue sur ODA 👋</h2>
+      <button class="modal-close" onclick="closeModal('authModal')">✕</button>
+    </div>
+    <div class="modal-tabs">
+      <div class="modal-tab active" onclick="switchTab('login')">Connexion</div>
+      <div class="modal-tab" onclick="switchTab('register')">S'inscrire</div>
+    </div>
+    <div class="modal-panel active" id="panel-login">
+      <div class="form-group"><label>Adresse e-mail</label><input type="email" id="loginEmail" placeholder="vous@exemple.com"></div>
+      <div class="form-group"><label>Mot de passe</label><input type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')handleLogin()"></div>
+      <button class="modal-btn" onclick="handleLogin()">Se connecter</button>
+      <div class="modal-divider">ou</div>
+      <p style="text-align:center;font-size:.82rem;color:var(--gray)">Pas encore de compte? <a href="#" onclick="switchTab('register')" style="color:var(--orange);font-weight:600">Créer un compte</a></p>
+    </div>
+    <div class="modal-panel" id="panel-register">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-group"><label>Prénom</label><input type="text" id="regFirst" placeholder="Jean"></div>
+        <div class="form-group"><label>Nom</label><input type="text" id="regLast" placeholder="Dupont"></div>
+      </div>
+      <div class="form-group"><label>E-mail</label><input type="email" id="regEmail" placeholder="vous@exemple.com"></div>
+      <div class="form-group"><label>Téléphone</label><input type="tel" id="regPhone" placeholder="+229 01 00 00 00"></div>
+      <div class="form-group"><label>Mot de passe</label><input type="password" id="regPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')handleRegister()"></div>
+      <button class="modal-btn" onclick="handleRegister()">Créer mon compte</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUICK VIEW MODAL -->
+<div class="modal-overlay" id="quickViewModal">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-header">
+      <h2>Aperçu rapide</h2>
+      <button class="modal-close" onclick="closeModal('quickViewModal')">✕</button>
+    </div>
+    <div class="qv-body">
+      <div class="qv-img" id="qvImg">📱</div>
+      <div class="qv-info">
+        <h3 id="qvName">Produit</h3>
+        <div class="qv-price" id="qvPrice">0 CFA</div>
+        <div class="qv-old" id="qvOld"></div>
+        <div class="qv-stars">★★★★½ <span style="color:var(--gray);font-size:.8rem">(128 avis)</span></div>
+        <p class="qv-desc" id="qvDesc">Produit de qualité supérieure disponible sur ODA.</p>
+        <div class="qv-qty-row">
+          <label>Quantité:</label>
+          <div class="qv-qty">
+            <button class="qv-qty-btn" onclick="changeQvQty(-1)">−</button>
+            <span id="qvQtyVal">1</span>
+            <button class="qv-qty-btn" onclick="changeQvQty(1)">+</button>
+          </div>
+        </div>
+        <button class="modal-btn" onclick="addFromQV()">🛒 Ajouter au panier</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CART DRAWER -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-drawer-header">
+    <h3 id="cartTitle">🛒 Mon Panier (0)</h3>
+    <button class="cart-close" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty"><div class="ce-icon">🛒</div><p>Votre panier est vide</p></div>
+  </div>
+  <div class="cart-footer">
+    <div class="cart-subtotal"><span>Sous-total</span><strong id="cartTotal">0 CFA</strong></div>
+    <button class="checkout-btn" onclick="handleCheckout()">Commander maintenant →</button>
+  </div>
+</div>
+
+<!-- LANG BAR -->
+<div class="lang-bar">
+  <a href="#" class="active" onclick="setLang('fr');return false">🇫🇷 Français</a>
+  <span>|</span>
+  <a href="#" onclick="setLang('en');return false">🇬🇧 English</a>
+  <span>|</span>
+  <span data-fr="📞 Appel pour des offres: +229 01 49 10 34 54" data-en="📞 Call for deals: +229 01 49 10 34 54">📞 Appel pour des offres: +229 01 49 10 34 54</span>
+</div>
+
+<!-- PROMO BANNER -->
+<div class="promo-banner">
+  <div class="inner" data-fr="🚀 Livraison en moins de 24h dans tout le Bénin · Inscrivez-vous et obtenez 10% de réduction sur votre première commande!" data-en="🚀 Delivery in under 24h across Benin · Sign up & get 10% off your first order!">
+    🚀 Livraison en moins de 24h dans tout le Bénin · Inscrivez-vous et obtenez 10% de réduction sur votre première commande!
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-main">
+    <a href="#" class="logo">
+          <!-- Logo -->
+    <a href="#" class="logo">
+      <img src="ODA Main Logos-05.png" alt="ODA - Order Deliver Always" class="logo-img"></a>
+
+    <div class="search-wrap">
+      <input type="text" id="searchInput" placeholder="Rechercher produits, marques et catégories..." data-fr="Rechercher produits, marques et catégories..." data-en="Search products, brands and categories..." oninput="handleSearch(this.value)" onfocus="showSearchDrop()" onblur="setTimeout(()=>hideSearchDrop(),200)" autocomplete="off">
+      <div class="search-dropdown" id="searchDropdown"></div>
+      <button class="search-btn" onclick="doSearch()">🔍 <span data-fr="Chercher" data-en="Search">Chercher</span></button>
+    </div>
+    <div class="header-actions">
+      <button class="haction signin-btn" id="signinBtn" onclick="openModal('authModal')">👤 <span id="signinLabel" data-fr="Connexion" data-en="Sign In">Connexion</span></button>
+      <button class="haction" onclick="toggleWishlistView()" title="Favoris">❤️<span data-fr="Favoris" data-en="Wishlist">Favoris</span></button>
+      <button class="haction" onclick="openCart()" style="position:relative" title="Panier">🛒<div class="cart-badge" id="cartBadge">0</div><span data-fr="Panier" data-en="Cart">Panier</span></button>
+      <button class="haction" onclick="showToast('Centre d\'aide disponible bientôt!','info')" title="Aide">❓<span data-fr="Aide" data-en="Help">Aide</span></button>
+    </div>
+  </div>
+</header>
+
+<!-- NAV BAR -->
+<nav class="nav-bar">
+  <div class="nav-inner">
+    <div class="nav-all" id="megaToggle" onclick="toggleMega()">
+      ☰ <span data-fr="Toutes les catégories" data-en="All Categories">Toutes les catégories</span>
+      <div class="mega-menu" id="megaMenu">
+        <div class="mega-cats">
+          <div class="mega-cat-item active" onmouseenter="showMegaPanel('electronics')"><span class="mci-icon">📱</span>Téléphones & Électronique</div>
+          <div class="mega-cat-item" onmouseenter="showMegaPanel('fashion')"><span class="mci-icon">👗</span>Mode & Vêtements</div>
+          <div class="mega-cat-item" onmouseenter="showMegaPanel('home')"><span class="mci-icon">🏠</span>Maison & Bureau</div>
+          <div class="mega-cat-item" onmouseenter="showMegaPanel('health')"><span class="mci-icon">💄</span>Santé & Beauté</div>
+          <div class="mega-cat-item" onmouseenter="showMegaPanel('food')"><span class="mci-icon">🍎</span>Alimentation</div>
+          <div class="mega-cat-item" onmouseenter="showMegaPanel('computing')"><span class="mci-icon">💻</span>Informatique</div>
+          <div class="mega-cat-item" onmouseenter="showMegaPanel('gaming')"><span class="mci-icon">🎮</span>Jeux vidéo</div>
+          <div class="mega-cat-item" onmouseenter="showMegaPanel('baby')"><span class="mci-icon">🍼</span>Bébé & Enfants</div>
+        </div>
+        <div class="mega-panel active" id="mega-electronics"><h4>Téléphones & Électronique</h4><div class="mega-sub-grid"><div class="mega-sub-item">📱 Smartphones</div><div class="mega-sub-item">📟 Tablettes</div><div class="mega-sub-item">🎧 Accessoires</div><div class="mega-sub-item">⌚ Montres connectées</div><div class="mega-sub-item">📺 Télévisions</div><div class="mega-sub-item">🔊 Audio & Hifi</div></div></div>
+        <div class="mega-panel" id="mega-fashion"><h4>Mode & Vêtements</h4><div class="mega-sub-grid"><div class="mega-sub-item">👔 Hommes</div><div class="mega-sub-item">👗 Femmes</div><div class="mega-sub-item">👶 Enfants</div><div class="mega-sub-item">👟 Chaussures</div><div class="mega-sub-item">👜 Sacs</div><div class="mega-sub-item">💍 Bijoux</div></div></div>
+        <div class="mega-panel" id="mega-home"><h4>Maison & Bureau</h4><div class="mega-sub-grid"><div class="mega-sub-item">🛋️ Meubles</div><div class="mega-sub-item">🪴 Décoration</div><div class="mega-sub-item">🍳 Cuisine</div><div class="mega-sub-item">🧹 Ménage</div><div class="mega-sub-item">🔧 Bricolage</div><div class="mega-sub-item">💡 Éclairage</div></div></div>
+        <div class="mega-panel" id="mega-health"><h4>Santé & Beauté</h4><div class="mega-sub-grid"><div class="mega-sub-item">💄 Maquillage</div><div class="mega-sub-item">🧴 Soins peau</div><div class="mega-sub-item">💊 Santé</div><div class="mega-sub-item">🧘 Sport</div></div></div>
+        <div class="mega-panel" id="mega-food"><h4>Alimentation</h4><div class="mega-sub-grid"><div class="mega-sub-item">🥫 Épicerie</div><div class="mega-sub-item">🥤 Boissons</div><div class="mega-sub-item">🍫 Snacks</div><div class="mega-sub-item">🌿 Bio</div></div></div>
+        <div class="mega-panel" id="mega-computing"><h4>Informatique</h4><div class="mega-sub-grid"><div class="mega-sub-item">💻 Ordinateurs</div><div class="mega-sub-item">🖥️ Moniteurs</div><div class="mega-sub-item">⌨️ Claviers</div><div class="mega-sub-item">🖱️ Souris</div><div class="mega-sub-item">💾 Stockage</div><div class="mega-sub-item">🌐 Réseaux</div></div></div>
+        <div class="mega-panel" id="mega-gaming"><h4>Jeux vidéo</h4><div class="mega-sub-grid"><div class="mega-sub-item">🎮 Consoles</div><div class="mega-sub-item">🕹️ Jeux</div><div class="mega-sub-item">🎯 Accessoires</div><div class="mega-sub-item">💺 Sièges gamer</div></div></div>
+        <div class="mega-panel" id="mega-baby"><h4>Bébé & Enfants</h4><div class="mega-sub-grid"><div class="mega-sub-item">🍼 Puériculture</div><div class="mega-sub-item">🧸 Jouets</div><div class="mega-sub-item">👶 Vêtements bébé</div><div class="mega-sub-item">🚼 Sécurité</div></div></div>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a href="#flash-sales" class="hot">⚡ Flash Ventes</a>
+      <a href="#" onclick="filterCategory('electronics');return false">Électronique</a>
+      <a href="#" onclick="filterCategory('phones');return false">Téléphones</a>
+      <a href="#" onclick="filterCategory('fashion');return false">Mode</a>
+      <a href="#" onclick="filterCategory('home');return false">Maison</a>
+      <a href="#" onclick="filterCategory('beauty');return false">Beauté</a>
+      <a href="#" onclick="filterCategory('food');return false">Alimentation</a>
+      <a href="#" class="new-badge" onclick="filterCategory('gaming');return false">Gaming</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <aside class="sidebar">
+    <div class="sidebar-title">☰ Catégories</div>
+    <a href="#" onclick="filterCategory('phones');return false"><span class="cat-icon">📱</span><span>Téléphones & Tablettes</span></a>
+    <a href="#" onclick="filterCategory('home');return false"><span class="cat-icon">🏠</span><span>Maison & Bureau</span></a>
+    <a href="#" onclick="filterCategory('beauty');return false"><span class="cat-icon">💄</span><span>Santé & Beauté</span></a>
+    <a href="#" onclick="filterCategory('fashion');return false"><span class="cat-icon">👗</span><span>Mode</span></a>
+    <a href="#" onclick="filterCategory('food');return false"><span class="cat-icon">🍎</span><span>Alimentation</span></a>
+    <a href="#" onclick="filterCategory('computing');return false"><span class="cat-icon">💻</span><span>Informatique</span></a>
+    <a href="#" onclick="filterCategory('electronics');return false"><span class="cat-icon">📺</span><span>Électronique</span></a>
+    <a href="#" onclick="filterCategory('gaming');return false"><span class="cat-icon">🎮</span><span>Jeux vidéo</span></a>
+    <a href="#" onclick="filterCategory('baby');return false"><span class="cat-icon">🍼</span><span>Bébé & Enfants</span></a>
+    <a href="#" onclick="filterCategory('all');return false"><span class="cat-icon">⋯</span><span>Autres catégories</span></a>
+  </aside>
+  <div class="slider-wrap">
+    <div class="slides">
+      <div class="slide slide-1 active">
+        <div class="slide-content">
+          <div class="slide-tag">Offre Spéciale</div>
+          <h2>Meilleurs Prix<br>Garantis</h2>
+          <p>Des milliers de produits livrés en moins de 24h partout au Bénin.</p>
+          <button class="slide-cta" onclick="openModal('authModal')">🛒 Commander Maintenant</button>
+        </div>
+        <div class="slide-deco">🛍️</div>
+      </div>
+      <div class="slide slide-2">
+        <div class="slide-content">
+          <div class="slide-tag">Nouveau</div>
+          <h2>Mode & Style<br>Tendance</h2>
+          <p>Les dernières collections mode disponibles dès maintenant sur ODA.</p>
+          <button class="slide-cta" onclick="filterCategory('fashion')">👗 Explorer</button>
+        </div>
+        <div class="slide-deco">👗</div>
+      </div>
+      <div class="slide slide-3">
+        <div class="slide-content">
+          <div class="slide-tag">Vente Flash</div>
+          <h2>Électronique à<br>Petits Prix</h2>
+          <p>Smartphones, TV — jusqu'à 60% de réduction aujourd'hui seulement.</p>
+          <button class="slide-cta" onclick="document.getElementById('flash-sales').scrollIntoView({behavior:'smooth'})">⚡ Voir les Offres</button>
+        </div>
+        <div class="slide-deco">📺</div>
+      </div>
+    </div>
+    <button class="slider-arrow prev" onclick="changeSlide(-1)">‹</button>
+    <button class="slider-arrow next" onclick="changeSlide(1)">›</button>
+    <div class="slide-dots">
+      <div class="dot active" onclick="goSlide(0)"></div>
+      <div class="dot" onclick="goSlide(1)"></div>
+      <div class="dot" onclick="goSlide(2)"></div>
+    </div>
+  </div>
+  <div class="mini-banners">
+    <a class="mini-banner mini-banner-1" href="#" onclick="showToast('Application ODA — bientôt sur PlayStore!','info');return false">
+      <div class="mb-icon">📱</div>
+      <h4>App ODA sur PlayStore</h4>
+      <p>Shopping encore plus facile!</p>
+      <div class="mb-arrow">›</div>
+    </a>
+    <a class="mini-banner mini-banner-2" href="#" onclick="document.querySelector('.partner-section').scrollIntoView({behavior:'smooth'});return false">
+      <div class="mb-icon">🤝</div>
+      <h4>Vendez sur ODA</h4>
+      <p>Rejoignez des milliers de vendeurs</p>
+      <div class="mb-arrow">›</div>
+    </a>
+  </div>
+</section>
+
+<!-- CATEGORY STRIP -->
+<section class="section">
+  <div class="section-header">
+    <div class="section-title"><div class="title-line"></div><h3>Nos Catégories</h3></div>
+  </div>
+  <div class="cat-strip">
+    <a class="cat-tile" href="#" onclick="filterCategory('phones');return false"><div class="icon">📱</div><span>Téléphones</span></a>
+    <a class="cat-tile" href="#" onclick="filterCategory('computing');return false"><div class="icon">💻</div><span>Informatique</span></a>
+    <a class="cat-tile" href="#" onclick="filterCategory('tv');return false"><div class="icon">📺</div><span>TV & Audio</span></a>
+    <a class="cat-tile" href="#" onclick="filterCategory('fashion');return false"><div class="icon">👗</div><span>Mode</span></a>
+    <a class="cat-tile" href="#" onclick="filterCategory('home');return false"><div class="icon">🏠</div><span>Maison</span></a>
+    <a class="cat-tile" href="#" onclick="filterCategory('beauty');return false"><div class="icon">💄</div><span>Beauté</span></a>
+    <a class="cat-tile" href="#" onclick="filterCategory('baby');return false"><div class="icon">🍼</div><span>Bébé</span></a>
+    <a class="cat-tile" href="#" onclick="filterCategory('gaming');return false"><div class="icon">🎮</div><span>Gaming</span></a>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FLASH SALES -->
+<section class="section" id="flash-sales">
+  <div class="section-header">
+    <div class="section-title"><div class="title-line"></div><h3>⚡ Ventes Flash</h3></div>
+    <a href="#" onclick="showToast('Toutes les ventes flash — bientôt!','info');return false">Voir tout →</a>
+  </div>
+  <div class="flash-bar">
+    <div style="font-size:1.4rem">⚡</div>
+    <div class="flash-label">Offres du Jour · Fin dans:</div>
+    <div class="countdown">
+      <div class="count-block"><div class="num" id="ch">05</div><div class="lbl">Hrs</div></div>
+      <div class="count-block"><div class="num" id="cm">42</div><div class="lbl">Min</div></div>
+      <div class="count-block"><div class="num" id="cs">18</div><div class="lbl">Sec</div></div>
+    </div>
+  </div>
+  <div class="products-grid" id="flashGrid"></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PROMO CARDS -->
+<section class="section">
+  <div class="promo-grid">
+    <a class="promo-card pc-1" href="#" onclick="showToast('Livraison express — dans tout le Bénin!','success');return false">
+      <div class="pc-tag">Annonce</div><h3>Livraison Express<br>24h au Bénin</h3><p>Commandez maintenant et recevez demain!</p>
+      <div class="pc-btn">En savoir plus →</div><div class="pc-deco">🚚</div>
+    </a>
+    <a class="promo-card pc-2" href="#" onclick="openModal('authModal');return false">
+      <div class="pc-tag">Programme</div><h3>ODA Business<br>Pour les Entreprises</h3><p>Achats en gros et livraisons groupées.</p>
+      <div class="pc-btn">S'inscrire →</div><div class="pc-deco">🏢</div>
+    </a>
+    <a class="promo-card pc-3" href="#" onclick="document.getElementById('flash-sales').scrollIntoView({behavior:'smooth'});return false">
+      <div class="pc-tag">Événement</div><h3>Grand Soldes<br>du Ramadan</h3><p>Jusqu'à 70% de réduction sur des milliers d'articles.</p>
+      <div class="pc-btn">Voir les offres →</div><div class="pc-deco">🌙</div>
+    </a>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PHONES -->
+<section class="section">
+  <div class="section-header">
+    <div class="section-title"><div class="title-line"></div><h3>📱 Téléphones & Tablettes</h3></div>
+    <a href="#" onclick="filterCategory('phones');return false">Voir tout →</a>
+  </div>
+  <div class="products-grid" id="phonesGrid"></div>
+</section>
+
+<!-- TOP SELLERS -->
+<section class="section">
+  <div class="section-header">
+    <div class="section-title"><div class="title-line"></div><h3>🏆 Top Ventes</h3></div>
+    <a href="#" onclick="showToast('Top ventes — chargement...','info');return false">Voir tout →</a>
+  </div>
+  <div class="top-sellers-grid" id="topGrid"></div>
+</section>
+
+<!-- APP -->
+<div style="padding:0 40px;max-width:1440px;margin:0 auto">
+  <div class="app-section">
+    <div class="app-text">
+      <h2>Téléchargez l'Application ODA</h2>
+      <p>Vivez la meilleure expérience de shopping en ligne. Disponible sur PlayStore et AppStore — commandez, suivez et recevez en moins de 24h.</p>
+      <div class="app-badges">
+        <a class="app-badge" href="#" onclick="showToast('ODA sur Google Play — bientôt!','info');return false">
+          <div class="ab-icon">▶</div><div class="ab-text"><small>Disponible sur</small><strong>Google Play</strong></div>
+        </a>
+        <a class="app-badge" href="#" onclick="showToast('ODA sur App Store — bientôt!','info');return false">
+          <div class="ab-icon">🍎</div><div class="ab-text"><small>Télécharger sur</small><strong>App Store</strong></div>
+        </a>
+      </div>
+    </div>
+    <div class="app-phone">📱</div>
+  </div>
+</div>
+
+<!-- PARTNER -->
+<section class="partner-section">
+  <div class="partner-inner">
+    <div class="partner-form">
+      <h3>Vendez sur ODA</h3>
+      <p>Intéressé à vous associer avec nous? Lisez et acceptez notre Politique de Confidentialité pour commencer.</p>
+      <div class="agree-row">
+        <input type="checkbox" id="agreeCheck">
+        <label for="agreeCheck">J'accepte la <a href="#">Politique de Confidentialité</a> et les <a href="#">Conditions d'Utilisation</a> d'ODA.</label>
+      </div>
+      <div class="form-row">
+        <input class="form-input" type="email" id="sellerEmail" placeholder="Adresse e-mail..." onkeydown="if(event.key==='Enter')handleSellerRegister()">
+        <button class="form-btn" onclick="handleSellerRegister()">S'inscrire</button>
+      </div>
+    </div>
+    <div class="sell-perks">
+      <div class="perk"><div class="perk-icon">🚀</div><div><h4>Accès à des millions de clients</h4><p>Votre boutique visible dans tout le Bénin et dans 10+ pays africains.</p></div></div>
+      <div class="perk"><div class="perk-icon">📦</div><div><h4>Logistique et livraison prise en charge</h4><p>ODA gère le stockage et la livraison pour vous.</p></div></div>
+      <div class="perk"><div class="perk-icon">📊</div><div><h4>Tableau de bord vendeur puissant</h4><p>Suivez vos ventes et gérez vos stocks en temps réel.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="footer-logo">
+        <img src="ODA Main Logos-05.png" alt="ODA - Order Deliver Always" class="footer-logo-img"></a>
+      </div>
+      <p>Plateforme de commerce en ligne dédiée aux besoins quotidiens des populations du Bénin et d'Afrique. Livraison garantie en moins de 24 heures.</p>
+      <div class="social-links">
+        <div class="social-link" onclick="showToast('Suivez ODA sur X/Twitter!','info')">𝕏</div>
+        <div class="social-link" onclick="showToast('Suivez ODA sur Facebook!','info')">f</div>
+        <div class="social-link" onclick="showToast('Suivez ODA sur Instagram!','info')">📸</div>
+        <div class="social-link" onclick="showToast('Abonnez-vous sur YouTube!','info')">▶</div>
+        <div class="social-link" onclick="toggleChat()">💬</div>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h5>Liens Utiles</h5>
+      <ul>
+        <li><a href="#">Centre d'aide</a></li><li><a href="#">Comment commander?</a></li>
+        <li><a href="#">Délais de livraison</a></li><li><a href="#">Retourner un produit</a></li>
+        <li><a href="#">Achats en gros</a></li><li><a href="#">Signaler un produit</a></li>
+        <li><a href="#">Politique de litige</a></li><li><a href="#">Points de retrait</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>À Propos d'ODA</h5>
+      <ul>
+        <li><a href="#">À propos de nous</a></li><li><a href="#">Site corporate</a></li>
+        <li><a href="#">Partenaires d'ODA</a></li><li><a href="#">Termes & Conditions</a></li>
+        <li><a href="#">Avis de confidentialité</a></li><li><a href="#">Guide de paiement</a></li>
+        <li><a href="#">Boutiques officielles</a></li><li><a href="#">Blog ODA</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Partenaires ODA</h5>
+      <ul>
+        <li><a href="#" onclick="document.querySelector('.partner-section').scrollIntoView({behavior:'smooth'});return false">Vendre sur ODA</a></li>
+        <li><a href="#">Enregistrer votre entreprise</a></li>
+        <li><a href="#">Programme Affilié</a></li><li><a href="#">Logistique ODA</a></li>
+      </ul>
+      <br><h5>Méthodes de Paiement</h5>
+      <div class="payment-icons">
+        <div class="pay-icon" onclick="showToast('MTN MoMo accepté!','success')">MTN MoMo</div>
+        <div class="pay-icon" onclick="showToast('Moov Money accepté!','success')">Moov Money</div>
+        <div class="pay-icon" onclick="showToast('Visa accepté!','success')">Visa</div>
+        <div class="pay-icon" onclick="showToast('Mastercard accepté!','success')">Mastercard</div>
+        <div class="pay-icon" onclick="showToast('Paiement à la livraison!','success')">Livraison</div>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h5>ODA International</h5>
+      <div class="intl-countries">
+        <div class="intl-tag" onclick="showToast('ODA Bénin — Votre marché!','success')">🇧🇯 Bénin</div>
+        <div class="intl-tag" onclick="showToast('ODA Ghana — Bientôt!','info')">🇬🇭 Ghana</div>
+        <div class="intl-tag" onclick="showToast('ODA Nigeria — Bientôt!','info')">🇳🇬 Nigeria</div>
+        <div class="intl-tag" onclick="showToast('ODA Sénégal — Bientôt!','info')">🇸🇳 Sénégal</div>
+        <div class="intl-tag" onclick="showToast('ODA Togo — Bientôt!','info')">🇹🇬 Togo</div>
+        <div class="intl-tag" onclick="showToast('ODA Côte d\'Ivoire — Bientôt!','info')">🇨🇮 Côte d'Ivoire</div>
+        <div class="intl-tag" onclick="showToast('ODA Cameroun — Bientôt!','info')">🇨🇲 Cameroun</div>
+        <div class="intl-tag" onclick="showToast('ODA Kenya — Bientôt!','info')">🇰🇪 Kenya</div>
+        <div class="intl-tag" onclick="showToast('ODA Congo — Bientôt!','info')">🇨🇬 Congo</div>
+        <div class="intl-tag" onclick="showToast('ODA Uganda — Bientôt!','info')">🇺🇬 Uganda</div>
+      </div>
+      <br><h5>Télécharger l'App ODA</h5>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+        <a href="#" onclick="showToast('Google Play — bientôt!','info');return false" style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.8);padding:8px 14px;border-radius:8px;text-decoration:none;font-size:.8rem;transition:background .2s" onmouseover="this.style.background='rgba(247,101,10,.3)'" onmouseout="this.style.background='rgba(255,255,255,.08)'">▶ Google Play Store</a>
+        <a href="#" onclick="showToast('App Store — bientôt!','info');return false" style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.8);padding:8px 14px;border-radius:8px;text-decoration:none;font-size:.8rem;transition:background .2s" onmouseover="this.style.background='rgba(247,101,10,.3)'" onmouseout="this.style.background='rgba(255,255,255,.08)'">🍎 Apple App Store</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 ODA – Order · Deliver · Always. Tous droits réservés.</span>
+    <div class="footer-bottom-links">
+      <a href="#">Politique de confidentialité</a>
+      <a href="#">Conditions d'utilisation</a>
+      <a href="#">Politique de cookies</a>
+    </div>
+  </div>
+</footer>
+
+<!-- LIVE CHAT -->
+<div class="chat-bubble" id="chatBubble">
+  <div class="chat-popup" id="chatPopup">
+    <div class="chat-popup-header">
+      <div class="cp-avatar">🎧</div>
+      <div><h4>Support ODA</h4><p>En ligne · Répond en quelques minutes</p></div>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-msg bot">👋 Bonjour! Bienvenue sur ODA. Comment puis-je vous aider?</div>
+    </div>
+    <div class="chat-input-row">
+      <input class="chat-input" id="chatInput" placeholder="Écrire un message..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="chat-send" onclick="sendChat()">➤</button>
+    </div>
+  </div>
+  <button class="chat-btn" onclick="toggleChat()">💬</button>
+</div>
+
+<!-- SCROLL TO TOP -->
+<button class="scroll-top" id="scrollTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const PRODUCTS = [
+  {id:1,name:'Samsung Galaxy A54 5G 256GB',emoji:'📱',price:185000,old:336000,discount:45,cat:'phones',stars:4.5,reviews:234},
+  {id:2,name:'Nike Air Max 270 Chaussures de Sport',emoji:'👟',price:49000,old:70000,discount:30,cat:'fashion',stars:5,reviews:89},
+  {id:3,name:'HP Laptop 15s Intel i5 8GB 512GB SSD',emoji:'🖥️',price:320000,old:427000,discount:25,cat:'computing',stars:4,reviews:52},
+  {id:4,name:'Sony WH-1000XM5 Casque Bluetooth ANC',emoji:'🎧',price:155000,old:387000,discount:60,cat:'electronics',stars:5,reviews:178},
+  {id:5,name:'Cocotte Minute Tefal Authentique 6L',emoji:'🍳',price:38000,old:58500,discount:35,cat:'home',stars:4,reviews:44},
+  {id:6,name:'iPhone 15 Pro 256GB Titanium',emoji:'📱',price:740000,old:null,discount:0,cat:'phones',stars:5,reviews:312,isNew:true},
+  {id:7,name:'Tecno Spark 20 Pro 8GB 256GB',emoji:'📱',price:78000,old:97500,discount:20,cat:'phones',stars:4,reviews:198},
+  {id:8,name:'iPad 10e Génération 64GB WiFi',emoji:'📟',price:295000,old:null,discount:0,cat:'phones',stars:5,reviews:87},
+  {id:9,name:'Infinix Hot 40 Pro 8GB 256GB',emoji:'📱',price:65000,old:76500,discount:15,cat:'phones',stars:4,reviews:243},
+  {id:10,name:'Samsung Galaxy Watch 6 Classic 47mm',emoji:'⌚',price:195000,old:null,discount:0,cat:'phones',stars:5,reviews:67,isNew:true},
+  {id:11,name:'Nivea Crème Soin Corps Éclat 400ml',emoji:'🧴',price:8500,old:null,discount:0,cat:'beauty',stars:5,reviews:1204},
+  {id:12,name:'Adidas Ultraboost 22 Homme',emoji:'👟',price:62000,old:null,discount:0,cat:'fashion',stars:5,reviews:890},
+  {id:13,name:'Chargeur Rapide 65W GaN USB-C 3 Ports',emoji:'🔌',price:18500,old:null,discount:0,cat:'electronics',stars:4,reviews:743},
+  {id:14,name:'Poêle Antiadhésive Tefal Ingenio 28cm',emoji:'🍳',price:22000,old:null,discount:0,cat:'home',stars:5,reviews:621},
+];
+let cart = [], wishlist = new Set(), currentLang = 'fr', qvProduct = null, qvQty = 1;
+
+// ─── PRODUCT CARD ─────────────────────────────────────────────────────────────
+function makeCard(p, rank) {
+  const badge = p.isNew ? '<div class="badge-new">NOUVEAU</div>'
+    : p.discount ? `<div class="badge-discount">-${p.discount}%</div>` : '';
+  const oldPrice = p.old ? `<span class="product-old">${p.old.toLocaleString()} CFA</span>` : '';
+  const stars = '★'.repeat(Math.floor(p.stars)) + (p.stars%1?'½':'') + '☆'.repeat(5-Math.ceil(p.stars));
+  const rankEl = rank ? `<div class="ts-rank ${rank==='1'?'gold':rank==='2'?'silver':rank==='3'?'bronze':''}">${rank}</div>` : '';
+  const wActive = wishlist.has(p.id) ? 'active' : '';
+  return `<div class="product-card" id="pc-${p.id}">
+    <div class="product-img">${p.emoji}${badge}${rankEl}
+      <button class="wishlist-btn ${wActive}" id="wb-${p.id}" onclick="toggleWishlist(${p.id},event)">♡</button>
+      <button class="quick-view-btn" onclick="openQuickView(${p.id},event)">👁 Aperçu rapide</button>
+    </div>
+    <div class="product-info">
+      <h4>${p.name}</h4>
+      <div><span class="product-price">${p.price.toLocaleString()} CFA</span>${oldPrice}</div>
+      <div class="product-stars">${stars} <span style="color:var(--gray);font-size:.72rem">(${p.reviews})</span></div>
+    </div>
+    <button class="add-cart" id="ac-${p.id}" onclick="addToCart(${p.id},event)">${currentLang==='fr'?'Ajouter au panier':'Add to Cart'}</button>
+  </div>`;
+}
+
+function renderGrids() {
+  const flash = PRODUCTS.slice(0,5);
+  const phones = PRODUCTS.filter(p=>p.cat==='phones').slice(0,5);
+  const top = PRODUCTS.slice(10,14);
+  document.getElementById('flashGrid').innerHTML = flash.map(p=>makeCard(p)).join('');
+  document.getElementById('phonesGrid').innerHTML = phones.map(p=>makeCard(p)).join('');
+  document.getElementById('topGrid').innerHTML = top.map((p,i)=>makeCard(p,String(i+1))).join('');
+}
+
+// ─── CART ─────────────────────────────────────────────────────────────────────
+function addToCart(id, e) {
+  if(e){e.stopPropagation();}
+  const p = PRODUCTS.find(x=>x.id===id);
+  const existing = cart.find(x=>x.id===id);
+  if(existing){ existing.qty++; } else { cart.push({...p, qty:1}); }
+  updateCartUI();
+  const btn = document.getElementById('ac-'+id);
+  if(btn){
+    btn.textContent = currentLang==='fr'?'✓ Ajouté!':'✓ Added!';
+    btn.classList.add('added');
+    setTimeout(()=>{btn.textContent=currentLang==='fr'?'Ajouter au panier':'Add to Cart';btn.classList.remove('added');},1800);
+  }
+  const badge = document.getElementById('cartBadge');
+  badge.classList.add('bump');
+  setTimeout(()=>badge.classList.remove('bump'),400);
+  showToast(`${p.name.substring(0,30)}… ajouté au panier!`, 'success');
+  openCart();
+}
+
+function updateCartUI() {
+  const total = cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const count = cart.reduce((s,i)=>s+i.qty,0);
+  document.getElementById('cartBadge').textContent = count;
+  document.getElementById('cartTitle').textContent = `🛒 Mon Panier (${count})`;
+  document.getElementById('cartTotal').textContent = total.toLocaleString()+' CFA';
+  const container = document.getElementById('cartItems');
+  if(!cart.length){
+    container.innerHTML = '<div class="cart-empty"><div class="ce-icon">🛒</div><p>Votre panier est vide</p></div>';
+    return;
+  }
+  container.innerHTML = cart.map(item=>`
+    <div class="cart-item" id="ci-${item.id}">
+      <div class="ci-img">${item.emoji}</div>
+      <div class="ci-info">
+        <h4>${item.name}</h4>
+        <div class="ci-price">${(item.price*item.qty).toLocaleString()} CFA</div>
+        <div class="ci-qty">
+          <button class="qty-btn" onclick="updateQty(${item.id},-1)">−</button>
+          <span class="qty-val">${item.qty}</span>
+          <button class="qty-btn" onclick="updateQty(${item.id},1)">+</button>
+        </div>
+      </div>
+      <button class="ci-remove" onclick="removeFromCart(${item.id})">🗑</button>
+    </div>`).join('');
+}
+
+function updateQty(id, delta) {
+  const item = cart.find(x=>x.id===id);
+  if(!item) return;
+  item.qty += delta;
+  if(item.qty <= 0) cart = cart.filter(x=>x.id!==id);
+  updateCartUI();
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(x=>x.id!==id);
+  updateCartUI();
+  showToast('Article retiré du panier','warning');
+}
+
+function openCart(){
+  document.getElementById('cartDrawer').classList.add('open');
+  document.getElementById('cartOverlay').classList.add('open');
+}
+function closeCart(){
+  document.getElementById('cartDrawer').classList.remove('open');
+  document.getElementById('cartOverlay').classList.remove('open');
+}
+
+function handleCheckout(){
+  if(!cart.length){showToast('Votre panier est vide!','warning');return;}
+  showToast('Redirection vers le paiement... (bientôt disponible!)','info');
+  setTimeout(closeCart,1500);
+}
+
+// ─── WISHLIST ─────────────────────────────────────────────────────────────────
+function toggleWishlist(id, e) {
+  if(e){e.stopPropagation();}
+  const btn = document.getElementById('wb-'+id);
+  if(wishlist.has(id)){
+    wishlist.delete(id);
+    if(btn){btn.classList.remove('active');btn.textContent='♡';}
+    showToast('Retiré des favoris','info');
+  } else {
+    wishlist.add(id);
+    if(btn){btn.classList.add('active');btn.textContent='♥';}
+    const p = PRODUCTS.find(x=>x.id===id);
+    showToast(`${p.name.substring(0,30)}… ajouté aux favoris!`,'success');
+  }
+}
+
+function toggleWishlistView(){
+  if(!wishlist.size){showToast('Vos favoris sont vides — cliquez ♡ sur un produit!','info');return;}
+  showToast(`Vous avez ${wishlist.size} article(s) en favoris!`,'success');
+}
+
+// ─── QUICK VIEW ───────────────────────────────────────────────────────────────
+function openQuickView(id, e) {
+  if(e){e.stopPropagation();}
+  const p = PRODUCTS.find(x=>x.id===id);
+  qvProduct = p; qvQty = 1;
+  document.getElementById('qvImg').textContent = p.emoji;
+  document.getElementById('qvName').textContent = p.name;
+  document.getElementById('qvPrice').textContent = p.price.toLocaleString()+' CFA';
+  document.getElementById('qvOld').textContent = p.old ? p.old.toLocaleString()+' CFA' : '';
+  document.getElementById('qvQtyVal').textContent = 1;
+  document.getElementById('qvDesc').textContent = `Produit de qualité supérieure disponible sur ODA. Livraison rapide en moins de 24h dans tout le Bénin.`;
+  openModal('quickViewModal');
+}
+
+function changeQvQty(delta){
+  qvQty = Math.max(1, qvQty+delta);
+  document.getElementById('qvQtyVal').textContent = qvQty;
+}
+
+function addFromQV(){
+  if(!qvProduct) return;
+  const existing = cart.find(x=>x.id===qvProduct.id);
+  if(existing){ existing.qty+=qvQty; } else { cart.push({...qvProduct,qty:qvQty}); }
+  updateCartUI();
+  closeModal('quickViewModal');
+  showToast(`${qvProduct.name.substring(0,30)}… ajouté au panier!`,'success');
+  openCart();
+}
+
+// ─── SLIDER ───────────────────────────────────────────────────────────────────
+let currentSlide = 0;
+let autoSlide = setInterval(()=>changeSlide(1), 4500);
+
+function goSlide(n) {
+  document.querySelectorAll('.slide')[currentSlide].classList.remove('active');
+  document.querySelectorAll('.dot')[currentSlide].classList.remove('active');
+  currentSlide = n;
+  document.querySelectorAll('.slide')[currentSlide].classList.add('active');
+  document.querySelectorAll('.dot')[currentSlide].classList.add('active');
+  resetAutoSlide();
+}
+function changeSlide(d){ goSlide((currentSlide+d+3)%3); }
+function resetAutoSlide(){ clearInterval(autoSlide); autoSlide=setInterval(()=>changeSlide(1),4500); }
+
+// ─── MEGA MENU ────────────────────────────────────────────────────────────────
+let megaOpen = false;
+function toggleMega(){
+  megaOpen = !megaOpen;
+  document.getElementById('megaMenu').classList.toggle('open', megaOpen);
+}
+function showMegaPanel(cat){
+  document.querySelectorAll('.mega-cat-item').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.mega-panel').forEach(el=>el.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  const panel = document.getElementById('mega-'+cat);
+  if(panel) panel.classList.add('active');
+}
+document.addEventListener('click', e=>{
+  if(megaOpen && !e.target.closest('#megaToggle')){ megaOpen=false; document.getElementById('megaMenu').classList.remove('open'); }
+});
+
+// ─── SEARCH ───────────────────────────────────────────────────────────────────
+const SUGGESTIONS = ['Samsung Galaxy','iPhone 15 Pro','Nike Air Max','HP Laptop','Sony Casque','Tefal','iPad','Adidas','Nivea','Chargeur USB-C'];
+function handleSearch(val){
+  const dd = document.getElementById('searchDropdown');
+  if(!val.trim()){ dd.innerHTML=''; dd.classList.remove('open'); return; }
+  const matches = PRODUCTS.filter(p=>p.name.toLowerCase().includes(val.toLowerCase())).slice(0,5);
+  const suggs = SUGGESTIONS.filter(s=>s.toLowerCase().includes(val.toLowerCase())).slice(0,3);
+  let html = '';
+  if(matches.length){
+    html += '<div class="sd-label">Produits</div>';
+    html += matches.map(p=>`<div class="sd-item" onclick="selectProduct(${p.id})"><span class="sd-icon">${p.emoji}</span>${p.name} — <strong>${p.price.toLocaleString()} CFA</strong></div>`).join('');
+  }
+  if(suggs.length){
+    html += '<div class="sd-label">Suggestions</div>';
+    html += suggs.map(s=>`<div class="sd-item" onclick="doSearchTerm('${s}')"><span class="sd-icon">🔍</span>${s}</div>`).join('');
+  }
+  dd.innerHTML = html || '<div class="sd-item" style="color:var(--gray)">Aucun résultat trouvé</div>';
+  dd.classList.add('open');
+}
+function showSearchDrop(){ if(document.getElementById('searchInput').value.trim()) document.getElementById('searchDropdown').classList.add('open'); }
+function hideSearchDrop(){ document.getElementById('searchDropdown').classList.remove('open'); }
+function doSearch(){
+  const v = document.getElementById('searchInput').value.trim();
+  if(v) showToast(`Recherche: "${v}" — (fonctionnalité complète bientôt!)`, 'info');
+  else showToast('Entrez un terme de recherche!','warning');
+}
+function doSearchTerm(term){ document.getElementById('searchInput').value=term; handleSearch(term); doSearch(); }
+function selectProduct(id){ openQuickView(id); hideSearchDrop(); }
+
+// ─── MODALS ───────────────────────────────────────────────────────────────────
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{ if(e.target===o) o.classList.remove('open'); }));
+
+function switchTab(tab){
+  document.querySelectorAll('.modal-tab').forEach((t,i)=>t.classList.toggle('active', (tab==='login'&&i===0)||(tab==='register'&&i===1)));
+  document.querySelectorAll('.modal-panel').forEach((p,i)=>p.classList.toggle('active',(tab==='login'&&i===0)||(tab==='register'&&i===1)));
+}
+
+function handleLogin(){
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  if(!email||!pass){ showToast('Veuillez remplir tous les champs!','warning'); return; }
+  if(!email.includes('@')){ showToast('Email invalide!','warning'); return; }
+  const btn = document.querySelector('#panel-login .modal-btn');
+  btn.textContent = 'Connexion en cours...'; btn.disabled = true;
+  setTimeout(()=>{
+    closeModal('authModal');
+    document.getElementById('signinLabel').textContent = email.split('@')[0];
+    document.getElementById('signinBtn').style.background = 'var(--green)';
+    showToast(`Bienvenue, ${email.split('@')[0]}! Connexion réussie.`,'success');
+    btn.textContent = 'Se connecter'; btn.disabled = false;
+  }, 1200);
+}
+
+function handleRegister(){
+  const first = document.getElementById('regFirst').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const pass = document.getElementById('regPass').value;
+  if(!first||!email||!pass){ showToast('Veuillez remplir tous les champs!','warning'); return; }
+  if(!email.includes('@')){ showToast('Email invalide!','warning'); return; }
+  if(pass.length < 6){ showToast('Mot de passe trop court (min 6 caractères)!','warning'); return; }
+  const btn = document.querySelector('#panel-register .modal-btn');
+  btn.textContent = 'Création du compte...'; btn.disabled = true;
+  setTimeout(()=>{
+    closeModal('authModal');
+    document.getElementById('signinLabel').textContent = first;
+    document.getElementById('signinBtn').style.background = 'var(--green)';
+    showToast(`Compte créé avec succès! Bienvenue, ${first}! 🎉`,'success');
+    btn.textContent = 'Créer mon compte'; btn.disabled = false;
+  }, 1400);
+}
+
+// ─── SELLER FORM ──────────────────────────────────────────────────────────────
+function handleSellerRegister(){
+  const email = document.getElementById('sellerEmail').value.trim();
+  const agreed = document.getElementById('agreeCheck').checked;
+  if(!email){ showToast('Entrez votre adresse e-mail!','warning'); return; }
+  if(!email.includes('@')){ showToast('Email invalide!','warning'); return; }
+  if(!agreed){ showToast('Veuillez accepter les conditions d\'utilisation!','warning'); return; }
+  const btn = document.querySelector('.form-btn');
+  btn.textContent = 'Inscription...'; btn.disabled = true;
+  setTimeout(()=>{
+    showToast('Inscription vendeur reçue! Nous vous contacterons bientôt. 🎉','success');
+    document.getElementById('sellerEmail').value = '';
+    document.getElementById('agreeCheck').checked = false;
+    btn.textContent = 'S\'inscrire'; btn.disabled = false;
+  }, 1200);
+}
+
+// ─── CHAT ─────────────────────────────────────────────────────────────────────
+const botReplies = [
+  'Bonjour! Je suis là pour vous aider. Que souhaitez-vous savoir?',
+  'Bonne question! Notre équipe traite les commandes en moins de 24h.',
+  'Nous livrons dans tout le Bénin. Les frais de livraison sont calculés à la caisse.',
+  'Vous pouvez retourner un produit dans les 7 jours suivant la livraison.',
+  'Pour les achats en gros, contactez notre équipe B2B à business@oda.bj',
+  'Nos méthodes de paiement incluent MTN MoMo, Moov Money, Visa et Mastercard.',
+];
+let botIndex = 0;
+function toggleChat(){
+  document.getElementById('chatPopup').classList.toggle('open');
+}
+function sendChat(){
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if(!msg) return;
+  const msgs = document.getElementById('chatMessages');
+  msgs.innerHTML += `<div class="chat-msg user">${msg}</div>`;
+  input.value = '';
+  msgs.scrollTop = msgs.scrollHeight;
+  setTimeout(()=>{
+    msgs.innerHTML += `<div class="chat-msg bot">${botReplies[botIndex % botReplies.length]}</div>`;
+    botIndex++;
+    msgs.scrollTop = msgs.scrollHeight;
+  }, 900);
+}
+
+// ─── CATEGORY FILTER ──────────────────────────────────────────────────────────
+function filterCategory(cat){
+  const name = {phones:'Téléphones',fashion:'Mode',computing:'Informatique',electronics:'Électronique',home:'Maison',beauty:'Beauté & Santé',food:'Alimentation',gaming:'Gaming',baby:'Bébé & Enfants',all:'Toutes les catégories',tv:'TV & Audio'}[cat]||cat;
+  const count = cat==='all'?PRODUCTS.length:PRODUCTS.filter(p=>p.cat===cat).length;
+  showToast(`Catégorie: ${name} (${count} produit${count!==1?'s':''}) — Filtre complet bientôt!`,'info');
+  if(megaOpen){ megaOpen=false; document.getElementById('megaMenu').classList.remove('open'); }
+}
+
+// ─── COUNTDOWN ────────────────────────────────────────────────────────────────
+let totalSecs = 5*3600 + 42*60 + 18;
+setInterval(()=>{
+  totalSecs = totalSecs > 0 ? totalSecs-1 : 86399;
+  document.getElementById('ch').textContent = String(Math.floor(totalSecs/3600)).padStart(2,'0');
+  document.getElementById('cm').textContent = String(Math.floor((totalSecs%3600)/60)).padStart(2,'0');
+  document.getElementById('cs').textContent = String(totalSecs%60).padStart(2,'0');
+},1000);
+
+// ─── TOAST ────────────────────────────────────────────────────────────────────
+function showToast(msg, type='info'){
+  const c = document.getElementById('toastContainer');
+  const icons = {success:'✅',info:'ℹ️',warning:'⚠️'};
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span>${icons[type]||'ℹ️'}</span><span>${msg}</span>`;
+  c.appendChild(t);
+  requestAnimationFrame(()=>{ requestAnimationFrame(()=>t.classList.add('show')); });
+  setTimeout(()=>{ t.classList.remove('show'); setTimeout(()=>t.remove(),400); },3500);
+}
+
+// ─── LANGUAGE ─────────────────────────────────────────────────────────────────
+function setLang(lang){
+  currentLang = lang;
+  document.querySelectorAll('[data-fr]').forEach(el=>{
+    const val = el.getAttribute('data-'+lang);
+    if(!val) return;
+    if(el.tagName==='INPUT') el.placeholder=val;
+    else el.innerHTML=val;
+  });
+  document.querySelectorAll('.lang-bar a').forEach(a=>a.classList.remove('active'));
+  const target = [...document.querySelectorAll('.lang-bar a')].find(a=>a.getAttribute('onclick')&&a.getAttribute('onclick').includes("'"+lang+"'"));
+  if(target) target.classList.add('active');
+  document.documentElement.lang = lang;
+  renderGrids();
+}
+
+// ─── SCROLL TO TOP ────────────────────────────────────────────────────────────
+window.addEventListener('scroll',()=>{
+  document.getElementById('scrollTopBtn').classList.toggle('visible', window.scrollY > 400);
+});
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+renderGrids();
+setTimeout(()=>toggleChat(), 4000);
+setTimeout(()=>toggleChat(), 9000);
+</script>
+</body>
+</html>
